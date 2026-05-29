@@ -327,83 +327,84 @@
             </div>
 
             @forelse ($recentServices as $record)
-    <div class="panel-row">
-        <div class="row-main">
-            <p class="row-name">
-                <span class="service-chip">{{ $record->serviceType->name }}</span>
-            </p>
-            <p class="row-sub" style="margin-top:0.4rem;">
-                {{ $record->vehicle->display_name }}
-                <span style="color:#383838;"> · </span>
-                {{ $record->vehicle->user->name }}
-            </p>
-        </div>
-        <div class="row-right">
-            <p class="row-right-top">{{ $record->service_date->format('M d, Y') }}</p>
-            @if ($record->cost)
-                <p class="cost-pill">₱{{ number_format($record->cost, 0) }}</p>
-            @endif
-
-            {{-- Status workflow --}}
-            @if ($record->isPending())
-                <form action="{{ route('maintenance.inProgress', $record) }}" method="POST" style="margin-top:0.35rem;">
-                    @csrf @method('PATCH')
-                    <button type="submit"
-                        style="font-size:0.62rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:999px;
-                               background:rgba(96,165,250,0.1);color:#60a5fa;
-                               border:1px solid rgba(96,165,250,0.2);cursor:pointer;font-family:inherit;">
-                        ▷ Start Work
-                    </button>
-                </form>
-
-            @elseif ($record->isInProgress())
-                <form action="{{ route('maintenance.complete', $record) }}" method="POST" style="margin-top:0.35rem;">
-                    @csrf @method('PATCH')
-                    <button type="submit"
-                        style="font-size:0.62rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:999px;
-                               background:rgba(74,222,128,0.1);color:#4ade80;
-                               border:1px solid rgba(74,222,128,0.2);cursor:pointer;font-family:inherit;">
-                        ✓ Mark Complete
-                    </button>
-                </form>
-
-            @elseif ($record->isCompleted())
-                @if ($record->isPaid())
-                    <p style="font-size:0.62rem;color:#4ade80;margin-top:0.25rem;font-weight:700;">
-                        ✓ Paid · {{ ucfirst($record->payment_method) }}
-                    </p>
-                @elseif ($record->isWaived())
-                    <p style="font-size:0.62rem;color:#fbbf24;margin-top:0.25rem;font-weight:700;">Waived</p>
-                @else
-                    {{-- Send to proper payment form instead of hardcoding cash --}}
-                    <div style="display:flex;gap:0.4rem;margin-top:0.35rem;justify-content:flex-end;">
-                        <a href="{{ route('payments.show', $record) }}"
-                            style="font-size:0.62rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:999px;
-                                   background:rgba(232,80,10,0.1);color:#E8500A;
-                                   border:1px solid rgba(232,80,10,0.2);text-decoration:none;">
-                            Record Payment
-                        </a>
-                        <form action="{{ route('admin.payments.waive', $record) }}" method="POST">
-                            @csrf
-                            <button type="submit"
-                                style="font-size:0.62rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:999px;
-                                       background:rgba(251,191,36,0.1);color:#fbbf24;
-                                       border:1px solid rgba(251,191,36,0.2);cursor:pointer;font-family:inherit;">
-                                Waive
-                            </button>
-                        </form>
+                @if ($record->vehicle)
+                <div class="panel-row">
+                    <div class="row-main">
+                        <p class="row-name">
+                            <span class="service-chip">{{ $record->serviceType->name }}</span>
+                        </p>
+                        <p class="row-sub" style="margin-top:0.4rem;">
+                            {{ $record->vehicle->display_name }}
+                            <span style="color:#383838;"> · </span>
+                            {{ $record->vehicle->user?->name ?? 'Unknown User' }}
+                        </p>
                     </div>
-                @endif
-            @endif
+                    <div class="row-right">
+                        <p class="row-right-top">{{ $record->service_date->format('M d, Y') }}</p>
+                        @if ($record->cost)
+                            <p class="cost-pill">₱{{ number_format($record->cost, 0) }}</p>
+                        @endif
 
-        </div>
-    </div>
-@empty
-    <div class="empty-state">
-        <i data-lucide="wrench" style="width:32px;height:32px;"></i>
-        No services logged yet.
-    </div>
-@endforelse
+                        {{-- Status workflow --}}
+                        @if ($record->isPending())
+                            <form action="{{ route('maintenance.inProgress', $record) }}" method="POST" style="margin-top:0.35rem;">
+                                @csrf @method('PATCH')
+                                <button type="submit"
+                                    style="font-size:0.62rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:999px;
+                                           background:rgba(96,165,250,0.1);color:#60a5fa;
+                                           border:1px solid rgba(96,165,250,0.2);cursor:pointer;font-family:inherit;">
+                                    ▷ Start Work
+                                </button>
+                            </form>
+
+                        @elseif ($record->isInProgress())
+                            <form action="{{ route('maintenance.complete', $record) }}" method="POST" style="margin-top:0.35rem;">
+                                @csrf @method('PATCH')
+                                <button type="submit"
+                                    style="font-size:0.62rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:999px;
+                                           background:rgba(74,222,128,0.1);color:#4ade80;
+                                           border:1px solid rgba(74,222,128,0.2);cursor:pointer;font-family:inherit;">
+                                    ✓ Mark Complete
+                                </button>
+                            </form>
+
+                        @elseif ($record->isCompleted())
+                            @if ($record->isPaid())
+                                <p style="font-size:0.62rem;color:#4ade80;margin-top:0.25rem;font-weight:700;">
+                                    ✓ Paid · {{ ucfirst($record->payment_method) }}
+                                </p>
+                            @elseif ($record->isWaived())
+                                <p style="font-size:0.62rem;color:#fbbf24;margin-top:0.25rem;font-weight:700;">Waived</p>
+                            @else
+                                <div style="display:flex;gap:0.4rem;margin-top:0.35rem;justify-content:flex-end;">
+                                    <a href="{{ route('payments.show', $record) }}"
+                                        style="font-size:0.62rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:999px;
+                                               background:rgba(232,80,10,0.1);color:#E8500A;
+                                               border:1px solid rgba(232,80,10,0.2);text-decoration:none;">
+                                        Record Payment
+                                    </a>
+                                    <form action="{{ route('admin.payments.waive', $record) }}" method="POST">
+                                        @csrf
+                                        <button type="submit"
+                                            style="font-size:0.62rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:999px;
+                                                   background:rgba(251,191,36,0.1);color:#fbbf24;
+                                                   border:1px solid rgba(251,191,36,0.2);cursor:pointer;font-family:inherit;">
+                                            Waive
+                                        </button>
+                                    </form>
+                                </div>
+                            @endif
+                        @endif
+
+                    </div>
+                </div>
+                @endif
+            @empty
+                <div class="empty-state">
+                    <i data-lucide="wrench" style="width:32px;height:32px;"></i>
+                    No services logged yet.
+                </div>
+            @endforelse
         </div>
 
     </div>
